@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Foto + Game Tembak</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #0f1724;
+      color: #fff;
+      text-align: center;
+    }
+    h1 { margin: 20px; font-size: 1.5rem; }
+    .btn {
+      margin: 10px;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 8px;
+      background: #7c5cff;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+      font-size: 16px;
+    }
+    .btn:hover { background: #5a3cf0; }
+    #content { display: none; margin-top: 20px; }
+    #photo {
+      max-width: 80%;
+      width: 250px; /* ukuran awal */
+      border-radius: 10px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.6);
+      transition: width 0.3s ease;
+    }
+    #desc { margin: 15px auto; font-size: 1rem; max-width: 90%; }
+    #gameArea {
+      display: none;
+      margin: 20px auto;
+      background: #111827;
+      padding: 15px;
+      border-radius: 10px;
+      position: relative;
+      width: 90%;
+      max-width: 600px;
+      height: 400px;
+      overflow: hidden;
+    }
+    #target {
+      width: 100px;
+      position: absolute;
+      cursor: crosshair;
+      border: 3px solid #7c5cff;
+      border-radius: 10px;
+      display: none;
+    }
+    #score {
+      margin: 8px 0;
+      font-size: 18px;
+      font-weight: bold;
+    }
+    .flash {
+      position: absolute;
+      width: 60px;
+      height: 60px;
+      background: radial-gradient(circle, rgba(255,200,0,0.8) 0%, rgba(255,0,0,0.6) 70%, transparent 100%);
+      border-radius: 50%;
+      pointer-events: none;
+      animation: explode 0.4s ease-out forwards;
+      z-index: 10;
+    }
+    @keyframes explode {
+      0% { transform: scale(0.2); opacity: 1; }
+      100% { transform: scale(1.5); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Foto Interaktif + Game Tembak 🎯</h1>
+
+  <!-- Tombol awal -->
+  <button class="btn" id="startBtn">Jangan banyak Cakap KLIK Aje Yeee</button>
+
+  <!-- Konten foto + deskripsi -->
+  <div id="content">
+    <img id="photo" src="https://spaceujian.sgp1.cdn.digitaloceanspaces.com/website/4177/1701934305-andi.jpg" alt="Foto Keren">
+    <p id="desc">Ini adalah foto Pahlawan Super TOT di sekolah.</p>
+    <!-- Tombol kontrol ukuran foto -->
+    <div>
+      <button class="btn" id="zoomIn">Perbesar</button>
+      <button class="btn" id="zoomOut">Perkecil</button>
+    </div>
+    <button class="btn" id="nextBtn">Lanjut ke Game Ye 🚀</button>
+  </div>
+
+  <!-- Area Game -->
+  <div id="gameArea">
+    <p id="score">Skor: 0</p>
+    <p>Klik/tembak gambar sampai terdengar suara DOOORR 🔫 untuk menambah skor!</p>
+    <img id="target" src="https://spaceujian.sgp1.cdn.digitaloceanspaces.com/website/4177/1701934305-andi.jpg" alt="Target">
+  </div>
+
+  <!-- Suara tembakan -->
+  <audio id="gunSound" preload="auto">
+    <source src="https://actions.google.com/sounds/v1/impacts/crash.ogg" type="audio/ogg">
+    <source src="https://actions.google.com/sounds/v1/impacts/crash.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    const startBtn = document.getElementById("startBtn");
+    const content = document.getElementById("content");
+    const nextBtn = document.getElementById("nextBtn");
+    const gameArea = document.getElementById("gameArea");
+    const target = document.getElementById("target");
+    const scoreEl = document.getElementById("score");
+    const gunSound = document.getElementById("gunSound");
+    const photo = document.getElementById("photo");
+    const zoomInBtn = document.getElementById("zoomIn");
+    const zoomOutBtn = document.getElementById("zoomOut");
+
+    let score = 0;
+    let moveInterval;
+    let photoSize = 250; // ukuran awal
+
+    // Klik tombol awal
+    startBtn.addEventListener("click", () => {
+      startBtn.style.display = "none";
+      content.style.display = "block";
+    });
+
+    // Tombol perbesar
+    zoomInBtn.addEventListener("click", () => {
+      photoSize += 30;
+      photo.style.width = photoSize + "px";
+    });
+
+    // Tombol perkecil
+    zoomOutBtn.addEventListener("click", () => {
+      if (photoSize > 100) {
+        photoSize -= 30;
+        photo.style.width = photoSize + "px";
+      }
+    });
+
+    // Klik tombol lanjut
+    nextBtn.addEventListener("click", () => {
+      content.style.display = "none";
+      gameArea.style.display = "block";
+      startGame();
+    });
+
+    // Jalankan game
+    function startGame() {
+      target.style.display = "block";
+      score = 0;
+      scoreEl.textContent = "Skor: " + score;
+
+      moveInterval = setInterval(() => {
+        const x = Math.random() * (gameArea.clientWidth - 120);
+        const y = Math.random() * (gameArea.clientHeight - 120) + 40;
+        target.style.left = x + "px";
+        target.style.top = y + "px";
+      }, 1000);
+    }
+
+    // Klik target
+    target.addEventListener("click", (e) => {
+      score++;
+      scoreEl.textContent = "Skor: " + score;
+      gunSound.currentTime = 0;
+      gunSound.play();
+
+      // efek flash
+      const flash = document.createElement("div");
+      flash.className = "flash";
+      flash.style.left = (e.pageX - gameArea.offsetLeft - 30) + "px";
+      flash.style.top = (e.pageY - gameArea.offsetTop - 30) + "px";
+      gameArea.appendChild(flash);
+      setTimeout(() => flash.remove(), 400);
+    });
+  </script>
+</body>
+</html>
